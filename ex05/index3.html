@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Document</title>
+    <style>
+      div {
+        border: 1px solid black;
+        padding: 10px;
+      }
+
+      .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+      }
+
+      #user-1 {
+        border: 2px solid #4a90e2;
+        border-radius: 8px;
+        padding: 20px;
+        background: transparent;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      #user-1:hover {
+        border-color: #357abd;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+      }
+
+      .meta-info {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 12px;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .meta-item {
+        background: transparent;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-weight: 500;
+        border: 1px solid #d0d0d0;
+      }
+
+      .title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 12px;
+        line-height: 1.4;
+      }
+
+      .body {
+        font-size: 14px;
+        color: #555;
+        line-height: 1.6;
+        text-align: justify;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <input type="text" id="my-input" />
+      <button type="button" onclick="search()">id 검색</button>
+      <button type="button" onclick="list()">전체목록</button><br />
+    </div>
+    <div id="post-box" class="container"></div>
+
+    <script>
+      // 상태를 저장하기 위한 변수수
+      let state;
+
+      // 함수 저장된 state 변수를 기준으로 반복문을 돌려 state 변수 안에 있는 모든 변수를 출력해줌줌
+      function list() {
+        let dom = document.querySelector("#post-box");
+        dom.innerHTML = "";
+
+        state.forEach((post) => {
+          dom.append(renderUserItem(post));
+        });
+      }
+
+      // 검색 니능
+      //
+      function search() {
+        // input 태그에 입렵한 value를 저장한다.
+        let id = document.querySelector("#my-input").value;
+
+        // 저장된 value를 오브잭트을 아이디와 비교해서 같은 id를 뽑아 다른 오브젝트를 생성해서 관리
+        // 기존 오브젝트는 변화 없음음
+        let newState = state.filter((post) => post.id == `${id}`);
+        // dom 선택해서 해당 돔 저장장
+        let dom = document.querySelector("#post-box");
+        // 선택된 dom 비우기기
+        dom.innerHTML = "";
+
+        // 위에서 생성한 오브젝트를 반복문으로 돌림림
+        newState.forEach((post) => {
+          // 선택한 돔위치 안에서 아래쪽으로 추가가
+          dom.append(renderUserItem(post));
+        });
+      }
+
+      // 함수 div를 만들고 거기에 html을 넣어서 모양을 만든다.
+      // 매개변수로 받는 오브젝트를 이용해 값을 표시시
+      function renderUserItem(post) {
+        let item = document.createElement("div");
+        // item.setAttribute("id", `post-${post.id}`);
+        item.innerHTML = `<div class="meta-info">
+          <span class="meta-item">userId: ${post.userId}</span>
+          <span class="meta-item">id: ${post.id}</span>
+        </div>
+        <div class="title">
+          ${post.title}
+        </div>
+        <div class="body">
+          ${post.body}
+        </div>`;
+        return item;
+      }
+
+      // 링크를 통해 data를 가져옴 (get)
+      async function download() {
+        // 1. fetch
+        let res = await fetch("https://jsonplaceholder.typicode.com/posts");
+        // 2. 파싱 (json Array -> list)
+        let posts = await res.json();
+        state = posts;
+
+        // 3. 랜더링
+        let dom = document.querySelector("#post-box");
+
+        state.forEach((post) => {
+          dom.append(renderUserItem(post));
+        });
+      }
+
+      download();
+    </script>
+  </body>
+</html>

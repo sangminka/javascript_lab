@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>종합 실습</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 20px;
+        background: #fafafa;
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+      .search-box {
+        text-align: center;
+        padding: 30px;
+        background: white;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      input {
+        padding: 12px;
+        width: 300px;
+        font-size: 16px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+      }
+      button {
+        padding: 12px 25px;
+        margin: 5px;
+        cursor: pointer;
+        background: #2196f3;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+      }
+      button:hover {
+        background: #0b7dda;
+      }
+      button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .photo-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+      }
+      .photo-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+      .photo-card .card_img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background-color: #6546d8;
+        color: white;
+        font-size: 50px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .photo-card .info {
+        padding: 15px;
+      }
+      .photo-card .title {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #333;
+      }
+      .loading {
+        text-align: center;
+        padding: 40px;
+        font-size: 18px;
+        color: #666;
+      }
+      .error {
+        padding: 20px;
+        background: #ffebee;
+        color: #c62828;
+        border-radius: 5px;
+        text-align: center;
+      }
+      .empty {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🎨 종합 실습: 한글 검색 앱</h1>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="검색어를 입력하세요 (예: 사과, 딸기, 과일)"
+      />
+      <button onclick="searchItems()">검색</button>
+      <button onclick="clearResults()">초기화</button>
+    </div>
+
+    <div id="resultContainer">
+      <div class="photo-grid">
+        <div class="photo-card">
+          <div class="img_text"><div class="card_img"></div></div>
+          <div class="info">
+            <div class="title">사과</div>
+            <div>카테고리: 과일</div>
+            <div>빨간색 과일입니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 1. DOM에서 요소 찾기
+      const searchInput = document.querySelector("#searchInput");
+      const resultContainer = document.querySelector("#resultContainer");
+
+      // 한글 데이터
+      const items = [
+        {
+          id: 1,
+          name: "사과",
+          category: "과일",
+          description: "빨간색 과일입니다",
+        },
+        {
+          id: 2,
+          name: "딸기",
+          category: "과일",
+          description: "달콤한 빨간 과일입니다",
+        },
+        {
+          id: 3,
+          name: "바나나",
+          category: "과일",
+          description: "노란색 과일입니다",
+        },
+        {
+          id: 4,
+          name: "오렌지",
+          category: "과일",
+          description: "주황색 과일입니다",
+        },
+        {
+          id: 5,
+          name: "포도",
+          category: "과일",
+          description: "보라색 과일입니다",
+        },
+        {
+          id: 6,
+          name: "수박",
+          category: "과일",
+          description: "여름 과일입니다",
+        },
+        {
+          id: 7,
+          name: "당근",
+          category: "채소",
+          description: "주황색 채소입니다",
+        },
+        {
+          id: 8,
+          name: "토마토",
+          category: "채소",
+          description: "빨간색 채소입니다",
+        },
+        {
+          id: 9,
+          name: "오이",
+          category: "채소",
+          description: "초록색 채소입니다",
+        },
+        {
+          id: 10,
+          name: "양파",
+          category: "채소",
+          description: "노란색 채소입니다",
+        },
+        {
+          id: 11,
+          name: "고구마",
+          category: "채소",
+          description: "주황색 채소입니다",
+        },
+        {
+          id: 12,
+          name: "배추",
+          category: "채소",
+          description: "초록색 채소입니다",
+        },
+      ];
+
+      // 검색
+      function searchItems() {
+        resultContainer.innerHTML = "";
+        searchInput.innerHTML = "";
+        let grid = document.createElement("div");
+        grid.setAttribute("class", "photo-grid");
+        resultContainer.append(grid);
+        // 기본 세팅 완료
+
+        let dom = document.querySelector("#searchInput");
+        let text = dom.value.trim();
+
+        let searchItemList = items.filter((i) => i.name == text);
+
+        searchItemList.forEach((i) => {
+          // 전체체
+          let card = document.createElement("div");
+          card.setAttribute("class", "photo-card");
+          grid.append(card);
+          // 전체
+          //    이미지 태그그
+          let cardImg = document.createElement("div");
+          cardImg.setAttribute("class", "card_img");
+
+          cardImg.innerHTML = i.name;
+          card.append(cardImg);
+          //   이미지 태그 끝끝
+
+          let info = document.createElement("div");
+          info.setAttribute("class", "info");
+          card.append(info);
+
+          let cardTitle = document.createElement("div");
+          cardTitle.setAttribute("class", "title");
+          cardTitle.innerHTML = i.name;
+          info.append(cardTitle);
+
+          let cardCate = document.createElement("div");
+          //   cardCate.setAttribute("class", "title");
+          cardCate.innerHTML = "카테고리: " + i.category;
+          info.append(cardCate);
+          let cardDesc = document.createElement("div");
+          //   cardDesc.setAttribute("class", "title");
+          cardDesc.innerHTML = i.description;
+          info.append(cardDesc);
+        });
+
+        // items.forEach((i) => {
+        //   if (i.name == text) {
+        //     // 전체체
+        //     let card = document.createElement("div");
+        //     card.setAttribute("class", "photo-card");
+        //     grid.append(card);
+        //     // 전체
+        //     //    이미지 태그그
+        //     let cardImg = document.createElement("img");
+        //     //   cardTitle.setAttribute("class", "title");
+        //     //   cardImg.innerHTML = i.name;
+        //     card.append(cardImg);
+        //     //   이미지 태그 끝끝
+
+        //     let info = document.createElement("div");
+        //     info.setAttribute("class", "info");
+        //     card.append(info);
+
+        //     let cardTitle = document.createElement("div");
+        //     cardTitle.setAttribute("class", "title");
+        //     cardTitle.innerHTML = i.name;
+        //     info.append(cardTitle);
+
+        //     let cardCate = document.createElement("div");
+        //     //   cardCate.setAttribute("class", "title");
+        //     cardCate.innerHTML = "카테고리: " + i.category;
+        //     info.append(cardCate);
+        //     let cardDesc = document.createElement("div");
+        //     //   cardDesc.setAttribute("class", "title");
+        //     cardDesc.innerHTML = i.description;
+        //     info.append(cardDesc);
+        //   }
+        // });
+      }
+
+      // 초기화
+      function clearResults() {
+        resultContainer.innerHTML = "";
+        let grid = document.createElement("div");
+        grid.setAttribute("class", "photo-grid");
+        resultContainer.append(grid);
+
+        items.forEach((i) => {
+          // 전체 div
+          let card = document.createElement("div");
+          card.setAttribute("class", "photo-card");
+          grid.append(card);
+          //   전체 div 완료
+
+          //    이미지 태그그
+          let cardImg = document.createElement("img");
+          //   cardTitle.setAttribute("class", "title");
+          //   cardImg.innerHTML = i.name;
+          card.append(cardImg);
+          //   이미지 태그 끝끝
+
+          let info = document.createElement("div");
+          info.setAttribute("class", "info");
+          card.append(info);
+
+          let cardTitle = document.createElement("div");
+          cardTitle.setAttribute("class", "title");
+          cardTitle.innerHTML = i.name;
+          info.append(cardTitle);
+
+          let cardCate = document.createElement("div");
+          //   cardCate.setAttribute("class", "title");
+          cardCate.innerHTML = "카테고리: " + i.category;
+          info.append(cardCate);
+          let cardDesc = document.createElement("div");
+          //   cardDesc.setAttribute("class", "title");
+          cardDesc.innerHTML = i.description;
+          info.append(cardDesc);
+        });
+      }
+
+      // 페이지 로드 시 전체 데이터 표시
+      window.onload = () => {
+        resultContainer.innerHTML = "";
+        let grid = document.createElement("div");
+        grid.setAttribute("class", "photo-grid");
+        resultContainer.append(grid);
+
+        items.forEach((i) => {
+          // 전체 div
+          let card = document.createElement("div");
+          card.setAttribute("class", "photo-card");
+          grid.append(card);
+          //   전체 div 완료
+
+          //    이미지 태그그
+          let cardImg = document.createElement("div");
+          cardImg.setAttribute("class", "card_img");
+
+          cardImg.innerHTML = i.name;
+          card.append(cardImg);
+          //   이미지 태그 끝끝
+
+          let info = document.createElement("div");
+          info.setAttribute("class", "info");
+          card.append(info);
+
+          let cardTitle = document.createElement("div");
+          cardTitle.setAttribute("class", "title");
+          cardTitle.innerHTML = i.name;
+          info.append(cardTitle);
+
+          let cardCate = document.createElement("div");
+          //   cardCate.setAttribute("class", "title");
+          cardCate.innerHTML = "카테고리: " + i.category;
+          info.append(cardCate);
+          let cardDesc = document.createElement("div");
+          //   cardDesc.setAttribute("class", "title");
+          cardDesc.innerHTML = i.description;
+          info.append(cardDesc);
+        });
+      };
+    </script>
+  </body>
+</html>

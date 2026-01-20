@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Document</title>
+    <style>
+      div {
+        border: 1px solid black;
+        padding: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="posts-1"></div>
+    </div>
+
+    <script>
+      // async를 통해 비동기 통신을 할수 있다.
+      async function download() {
+        // fetch(url) : url을 통해 통신한다. 기본 post
+        // await을 걸어야함 await을 하지 않으면 promise를 통신으로 보내준다.
+        // promise를 받으면 스레드가 하나기 때문애 다시 내려감 내려가서 html을 다읽고 인터프리터가 종료되기 때문애 통신으로 데이터를 받아도
+        // 사용할 수 없음 await을 걸면 통신을 실행하고 await에서 async가 걸리 함수를 빠져나가서 코드를 읽다가 다시 await으로 돌아와서 다시
+        // 코드를 읽기 시작함함
+        let res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+        console.log(res);
+        const contentType = res.headers.get("content-type");
+        console.log(contentType);
+
+        let posts = await res.json(); // json문자열을 javascript object 로 변환
+        console.log(posts);
+
+        let dom = document.querySelector("#posts-1");
+        dom.innerHTML = `
+        // 빽틱을 이용하며 아래와 같이 변수를 사용할 수 있다.
+           userId: ${posts.userId} <br>
+           id: ${posts.id} <br>
+           title: ${posts.title} <br>
+           body: ${posts.body} <br>
+        `;
+      }
+
+      download();
+    </script>
+  </body>
+</html>
